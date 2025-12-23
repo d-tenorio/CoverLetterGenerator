@@ -31,6 +31,7 @@ export async function POST(req: Request) {
       STRICT CONSTRAINTS:
       - LENGTH: Strictly no longer than ${data.coverLetterLength}.
       - HONESTY: Do NOT mention any skills or experiences not found in the resume. Do not hallucinate details.
+      - NO Markdown: Use standard paragraph spacing and plain text only.
       - TONE: Professional, confident, and warm.
       - CALL TO ACTION: End with a proactive request for an interview.
 
