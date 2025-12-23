@@ -188,6 +188,12 @@ export default function LetterLoomAI() {
         </Card>
       )}
     </div>
+
+    <footer className="mt-12 py-6 border-t border-border">
+        <p className="text-center text-xs text-muted-foreground">
+          Site last updated: <span className="font-medium text-foreground">Dec 23, 2025</span>
+        </p>
+    </footer>
   )
 }
 
