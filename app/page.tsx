@@ -68,132 +68,128 @@ export default function LetterLoomAI() {
   }
 
   return (
-    <div className="container mx-auto p-4 max-w-2xl">
-      <Card className="mb-4">
-        <CardHeader>
-          <CardTitle>AI Cover Letter Generator</CardTitle>
-          <CardDescription>
-            This cover letter generator helps you create professional cover letters quickly using AI.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <h2 className="text-lg font-semibold mb-2">How to use it:</h2>
-          <ol className="list-decimal list-inside space-y-1">
-            <li>Fill out all the input fields accurately. A well-detailed resume and job description are crucial for best results.</li>
-            <li>Click the &quot;Generate Cover Letter&quot; button.</li>
-            <li>Review the generated letter carefully and make any necessary edits to personalize it. Make sure it didn&apos;t make anything up!</li>
-          </ol>
-          <p className="mt-4 text-sm text-muted-foreground">
-            Note: This service may be rate-limited on occasion, as it uses a free API. If unsuccessful, please try again later.
-          </p>
-        </CardContent>
-      </Card>
-
-      <form onSubmit={handleSubmit} className="space-y-4 flex flex-col items-center">
-        <div className="container mx-auto mt-8">
-          <Label>Name</Label> 
-          <Input
-            name="fullName"
-            placeholder="Your Full Name"
-            value={formData.fullName}
-            onChange={handleInputChange}
-            required
-          />
-        </div>
-        <div className="container mt-8">
-          <Label>Length</Label>
-          <Input
-            name="coverLetterLength"
-            placeholder="Desired Cover Letter Length (e.g., one page, two pages)"
-            value={formData.coverLetterLength}
-            onChange={handleInputChange}
-          /> 
-        </div>
-        <div className="container mt-8">
-          <Label>Title</Label>
-          <Input
-            name="positionTitle"
-            placeholder="Position Title"
-            value={formData.positionTitle}
-            onChange={handleInputChange}
-            required
-          />
-        </div>
-        <div className="container mt-8">
-          <Label>Company Name</Label>
-          <Input
-            name="companyName"
-            placeholder="Company Name"
-            value={formData.companyName}
-            onChange={handleInputChange}
-            required
-          />
-        </div>
-        <div className="container mt-8">
-          <Label>Company Details</Label>
-          <Textarea
-            name="companyDetails"
-            placeholder="Company Details (Optional)"
-            value={formData.companyDetails}
-            onChange={handleInputChange}
-          />
-        </div>
-        <div className="container mt-8">
-          <Label>Role Description</Label>
-          <Textarea
-            name="roleDescription"
-            placeholder="Role Description (Paste the job description)"
-            value={formData.roleDescription}
-            onChange={handleInputChange}
-            required
-          />
-        </div>
-        <div className="container mt-8">
-          <Label>Resume</Label>
-        <Textarea
-          name="resume"
-          placeholder="Your Resume (Paste your resume content)"
-          value={formData.resume}
-          onChange={handleInputChange}
-          required
-        />
-        <p className="mt-1 mb-1">
-          or try uploading: 
-        </p>
-        <Input
-          type="file"
-          onChange={handleFileUpload}
-          accept=".txt,.doc,.docx"
-        />
-        <p className="mt-1 text-sm text-muted-foreground">
-          Note: only .txt, .doc, and .docx files are accepted. Max file size: 1MB.
-        </p>
-        <p className="text-sm text-muted-foreground mt-1 text-center">
-            
-        </p>
-        </div>
-        <Button type="submit" className="mt-4" disabled={isLoading}>
-          {isLoading ? 'Generating...' : 'Generate Cover Letter'}
-        </Button>
-      </form>
-
-      {coverLetter && (
-        <Card className="mt-8">
+    <div className="container mx-auto p-4 max-w-2xl flex flex-col min-h-screen">
+      <div className="flex-grow">
+        <Card className="mb-4">
           <CardHeader>
-            <CardTitle>Generated Cover Letter</CardTitle>
+            <CardTitle>AI Cover Letter Generator</CardTitle>
+            <CardDescription>
+              This cover letter generator helps you create professional cover letters quickly using AI.
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <pre className="whitespace-pre-wrap">{coverLetter}</pre>
+            <h2 className="text-lg font-semibold mb-2">How to use it:</h2>
+            <ol className="list-decimal list-inside space-y-1">
+              <li>Fill out all the input fields accurately. A well-detailed resume and job description are crucial for best results.</li>
+              <li>Click the &quot;Generate Cover Letter&quot; button.</li>
+              <li>Review the generated letter carefully and make any necessary edits to personalize it. Make sure it didn&apos;t make anything up!</li>
+            </ol>
+            <p className="mt-4 text-sm text-muted-foreground">
+              Note: This service may be rate-limited on occasion, as it uses a free API. If unsuccessful, please try again later.
+            </p>
           </CardContent>
         </Card>
-      )}
-    </div>
 
-    <footer className="mt-12 py-6 border-t border-border">
+        <form onSubmit={handleSubmit} className="space-y-4 flex flex-col items-center">
+          <div className="w-full mt-8">
+            <Label>Name</Label> 
+            <Input
+              name="fullName"
+              placeholder="Your Full Name"
+              value={formData.fullName}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+          <div className="w-full mt-8">
+            <Label>Length</Label>
+            <Input
+              name="coverLetterLength"
+              placeholder="Desired Cover Letter Length (e.g., one page, two pages)"
+              value={formData.coverLetterLength}
+              onChange={handleInputChange}
+            /> 
+          </div>
+          <div className="w-full mt-8">
+            <Label>Title</Label>
+            <Input
+              name="positionTitle"
+              placeholder="Position Title"
+              value={formData.positionTitle}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+          <div className="w-full mt-8">
+            <Label>Company Name</Label>
+            <Input
+              name="companyName"
+              placeholder="Company Name"
+              value={formData.companyName}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+          <div className="w-full mt-8">
+            <Label>Company Details</Label>
+            <Textarea
+              name="companyDetails"
+              placeholder="Company Details (Optional)"
+              value={formData.companyDetails}
+              onChange={handleInputChange}
+            />
+          </div>
+          <div className="w-full mt-8">
+            <Label>Role Description</Label>
+            <Textarea
+              name="roleDescription"
+              placeholder="Role Description (Paste the job description)"
+              value={formData.roleDescription}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+          <div className="w-full mt-8">
+            <Label>Resume</Label>
+            <Textarea
+              name="resume"
+              placeholder="Your Resume (Paste your resume content)"
+              value={formData.resume}
+              onChange={handleInputChange}
+              required
+            />
+            <p className="mt-1 mb-1">or try uploading: </p>
+            <Input
+              type="file"
+              onChange={handleFileUpload}
+              accept=".txt,.doc,.docx"
+            />
+            <p className="mt-1 text-sm text-muted-foreground">
+              Note: only .txt, .doc, and .docx files are accepted. Max file size: 1MB.
+            </p>
+          </div>
+          <Button type="submit" className="mt-4 w-full" disabled={isLoading}>
+            {isLoading ? 'Generating...' : 'Generate Cover Letter'}
+          </Button>
+        </form>
+
+        {coverLetter && (
+          <Card className="mt-8">
+            <CardHeader>
+              <CardTitle>Generated Cover Letter</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <pre className="whitespace-pre-wrap">{coverLetter}</pre>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+
+      <footer className="mt-12 py-6 border-t border-border">
         <p className="text-center text-xs text-muted-foreground">
-          Site last updated: <span className="font-medium text-foreground">Dec 23, 2025</span>
+          Last updated: <span className="font-medium text-foreground">Dec 23, 2025</span>
         </p>
-    </footer>
+      </footer>
+    </div>
   )
 }
-
