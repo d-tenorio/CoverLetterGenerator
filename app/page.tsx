@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { loadFormData, saveFormData } from '@/lib/form-storage'
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -20,6 +21,18 @@ export default function LetterLoomAI() {
   const [coverLetter, setCoverLetter] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [isParsing, setIsParsing] = useState(false)
+  const [hydrated, setHydrated] = useState(false)
+
+  // Restore saved form data after mount (not in initial state, to avoid an SSR hydration mismatch)
+  useEffect(() => {
+    setFormData(prevData => loadFormData(prevData))
+    setHydrated(true)
+  }, [])
+
+  // Persist as the user types, but only after the restore has run so defaults never clobber saved data
+  useEffect(() => {
+    if (hydrated) saveFormData(formData)
+  }, [formData, hydrated])
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
