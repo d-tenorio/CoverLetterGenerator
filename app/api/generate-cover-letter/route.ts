@@ -1,11 +1,16 @@
 import { NextResponse } from 'next/server'
 import { GoogleGenerativeAI } from '@google/generative-ai'
+import { mapGeminiError, withRetry } from '@/lib/gemini'
 
 export async function POST(req: Request) {
   const apiKey = process.env.GOOGLE_API_KEY;
 
   if (!apiKey) {
-    throw new Error('Gemini API key not set.');
+    console.error('GOOGLE_API_KEY is not set.')
+    return NextResponse.json(
+      { error: 'Server is not configured with an API key. Set GOOGLE_API_KEY in .env.' },
+      { status: 500 }
+    )
   }
 
   const genAI = new GoogleGenerativeAI(apiKey as string)
@@ -38,14 +43,15 @@ export async function POST(req: Request) {
       Format the response as a formal business letter.
     `;
 
-    const model = genAI.getGenerativeModel({ model: 'gemini-flash-latest' })
-    const result = await model.generateContent(prompt)
+    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' })
+    const result = await withRetry(() => model.generateContent(prompt))
     const coverLetter = result.response.text()
 
     return NextResponse.json({ coverLetter })
   } catch (error) {
-    console.error('Error:', error)
-    return NextResponse.json({ error: 'Failed to generate cover letter' }, { status: 500 })
+    console.error('Error generating cover letter:', error)
+    const { status, message } = mapGeminiError(error)
+    return NextResponse.json({ error: message }, { status })
   }
 }
 
