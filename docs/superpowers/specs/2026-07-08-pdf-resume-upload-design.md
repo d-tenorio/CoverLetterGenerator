@@ -38,8 +38,8 @@ The generate flow (`/api/generate-cover-letter`) is untouched.
 - **`lib/parse-resume.ts`** — pure parsing module. Dispatches on file
   extension (lowercased). Throws typed errors: `UnsupportedFileTypeError`,
   `EmptyTextError`. Light whitespace normalization (collapse 3+ newlines,
-  trim). New runtime deps: `pdf-parse`, `mammoth`. Import
-  `pdf-parse/lib/pdf-parse.js` directly to avoid its debug-mode file read.
+  trim). New runtime deps: `pdf-parse` (v2, class API: `new PDFParse({ data })`
+  → `getText()`, ships its own types) and `mammoth`.
 - **`app/api/parse-resume/route.ts`** — thin HTTP wrapper. Reads FormData,
   validates, calls `parseResume`, maps errors to statuses.
 - **`app/page.tsx`** — `handleFileUpload` becomes async: FormData POST,

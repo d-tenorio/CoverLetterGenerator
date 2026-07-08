@@ -19,6 +19,7 @@ export default function LetterLoomAI() {
   })
   const [coverLetter, setCoverLetter] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [isParsing, setIsParsing] = useState(false)
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
@@ -28,18 +29,27 @@ export default function LetterLoomAI() {
     }))
   }
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (file) {
-      const reader = new FileReader()
-      reader.onload = (e) => {
-        const content = e.target?.result as string
-        setFormData(prevData => ({
-          ...prevData,
-          resume: content
-        }))
+    if (!file) return
+    setIsParsing(true)
+    try {
+      const body = new FormData()
+      body.set('file', file)
+      const response = await fetch('/api/parse-resume', { method: 'POST', body })
+      const data = await response.json().catch(() => null)
+      if (!response.ok) {
+        throw new Error(data?.error ?? 'Failed to read this file. Please paste your resume text instead.')
       }
-      reader.readAsText(file)
+      setFormData(prevData => ({
+        ...prevData,
+        resume: data.text
+      }))
+    } catch (error) {
+      console.error('Error:', error)
+      alert(error instanceof Error ? error.message : 'Failed to read this file. Please paste your resume text instead.')
+    } finally {
+      setIsParsing(false)
     }
   }
 
@@ -158,14 +168,15 @@ export default function LetterLoomAI() {
               onChange={handleInputChange}
               required
             />
-            <p className="mt-1 mb-1">or try uploading: </p>
+            <p className="mt-1 mb-1">{isParsing ? 'Extracting text…' : 'or try uploading: '}</p>
             <Input
               type="file"
               onChange={handleFileUpload}
-              accept=".txt,.doc,.docx"
+              accept=".txt,.pdf,.docx"
+              disabled={isParsing}
             />
             <p className="mt-1 text-sm text-muted-foreground">
-              Note: only .txt, .doc, and .docx files are accepted. Max file size: 1MB.
+              Note: only .txt, .pdf, and .docx files are accepted. Max file size: 1MB.
             </p>
           </div>
           <Button type="submit" className="mt-4 w-full" disabled={isLoading}>
@@ -187,7 +198,7 @@ export default function LetterLoomAI() {
 
       <footer className="mt-12 py-6 border-t border-border">
         <p className="text-center text-xs text-muted-foreground">
-          Last updated: <span className="font-medium text-foreground">Dec 23, 2025</span>
+          Last updated: <span className="font-medium text-foreground">Jul 8, 2026</span>
         </p>
       </footer>
     </div>

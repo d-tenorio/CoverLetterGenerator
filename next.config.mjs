@@ -20,6 +20,8 @@ const nextConfig = {
     webpackBuildWorker: true,
     parallelServerBuildTraces: true,
     parallelServerCompiles: true,
+    // pdfjs-dist (pdf-parse's engine) breaks when bundled by webpack; load it from node_modules at runtime
+    serverComponentsExternalPackages: ['pdf-parse'],
   },
 }
 
