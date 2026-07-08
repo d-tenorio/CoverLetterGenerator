@@ -54,14 +54,14 @@ export default function LetterLoomAI() {
         },
         body: JSON.stringify(formData),
       })
+      const data = await response.json().catch(() => null)
       if (!response.ok) {
-        throw new Error('Failed to generate cover letter')
+        throw new Error(data?.error ?? 'Failed to generate cover letter. Please try again later.')
       }
-      const data = await response.json()
       setCoverLetter(data.coverLetter)
     } catch (error) {
       console.error('Error:', error)
-      alert('Failed to generate cover letter. Please try again later.')
+      alert(error instanceof Error ? error.message : 'Failed to generate cover letter. Please try again later.')
     } finally {
       setIsLoading(false)
     }
