@@ -1,6 +1,14 @@
 import { NextResponse } from 'next/server'
 import { GoogleGenerativeAI } from '@google/generative-ai'
 import { mapGeminiError, withRetry } from '@/lib/gemini'
+import { iterableToReadableStream } from '@/lib/stream'
+
+// Cover-letter generation is a non-streaming Gemini call that can take tens of
+// seconds (2.5 Flash "thinking" + large PDF-extracted resumes + retry backoff).
+// Without this the function inherits Vercel's short default timeout and the
+// gateway kills it with FUNCTION_INVOCATION_TIMEOUT (504). 60s is the max on
+// Hobby and safe on every plan.
+export const maxDuration = 60
 
 export async function POST(req: Request) {
   const apiKey = process.env.GOOGLE_API_KEY;
@@ -44,10 +52,17 @@ export async function POST(req: Request) {
     `;
 
     const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' })
-    const result = await withRetry(() => model.generateContent(prompt))
-    const coverLetter = result.response.text()
+    // Acquire the stream inside the try: in @google/generative-ai the promise
+    // rejects on HTTP errors (400/429/503) *before* any bytes are sent, so
+    // withRetry still retries transient failures and the catch below can still
+    // return a JSON error. Only once the stream is flowing do we commit to a
+    // streaming response — which keeps the Vercel gateway fed and avoids 504s.
+    const { stream } = await withRetry(() => model.generateContentStream(prompt))
+    const body = iterableToReadableStream(stream, chunk => chunk.text())
 
-    return NextResponse.json({ coverLetter })
+    return new Response(body, {
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    })
   } catch (error) {
     console.error('Error generating cover letter:', error)
     const { status, message } = mapGeminiError(error)

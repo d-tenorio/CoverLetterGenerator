@@ -77,11 +77,26 @@ export default function LetterLoomAI() {
         },
         body: JSON.stringify(formData),
       })
-      const data = await response.json().catch(() => null)
       if (!response.ok) {
+        // Errors are sent as JSON before streaming begins (see the API route).
+        const data = await response.json().catch(() => null)
         throw new Error(data?.error ?? 'Failed to generate cover letter. Please try again later.')
       }
-      setCoverLetter(data.coverLetter)
+      if (!response.body) {
+        throw new Error('Failed to generate cover letter. Please try again later.')
+      }
+
+      // Success streams plain text; append chunks as they arrive so the letter
+      // fills in live instead of blocking until the whole response is buffered.
+      setCoverLetter('')
+      const reader = response.body.getReader()
+      const decoder = new TextDecoder()
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        const text = decoder.decode(value, { stream: true })
+        setCoverLetter(prev => prev + text)
+      }
     } catch (error) {
       console.error('Error:', error)
       alert(error instanceof Error ? error.message : 'Failed to generate cover letter. Please try again later.')
@@ -211,7 +226,7 @@ export default function LetterLoomAI() {
 
       <footer className="mt-12 py-6 border-t border-border">
         <p className="text-center text-xs text-muted-foreground">
-          Last updated: <span className="font-medium text-foreground">Jul 8, 2026</span>
+          Last updated: <span className="font-medium text-foreground">Jul 11, 2026</span>
         </p>
       </footer>
     </div>
