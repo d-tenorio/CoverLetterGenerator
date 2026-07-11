@@ -2,6 +2,13 @@ import { NextResponse } from 'next/server'
 import { GoogleGenerativeAI } from '@google/generative-ai'
 import { mapGeminiError, withRetry } from '@/lib/gemini'
 
+// Cover-letter generation is a non-streaming Gemini call that can take tens of
+// seconds (2.5 Flash "thinking" + large PDF-extracted resumes + retry backoff).
+// Without this the function inherits Vercel's short default timeout and the
+// gateway kills it with FUNCTION_INVOCATION_TIMEOUT (504). 60s is the max on
+// Hobby and safe on every plan.
+export const maxDuration = 60
+
 export async function POST(req: Request) {
   const apiKey = process.env.GOOGLE_API_KEY;
 
